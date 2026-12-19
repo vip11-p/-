@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>قصر الجمر | منيو 3D تفاعلي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #090807;
+      --panel: rgba(20, 17, 14, 0.82);
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.22);
+      --ember: #ea580c;
+      --text: #f8f5ef;
+      --muted: #b5aba0;
+      --border: rgba(212, 175, 55, 0.24);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 80% 10%, rgba(234, 88, 12, 0.16), transparent 45%),
+        radial-gradient(circle at 15% 85%, rgba(212, 175, 55, 0.14), transparent 50%),
+        var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+    header {
+      position: sticky; top: 0; z-index: 30;
+      backdrop-filter: blur(16px);
+      background: rgba(9, 8, 7, 0.78);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--gold), var(--ember));
+      display: grid; place-items: center; color: #120e09; font-weight: 900; font-size: 19px;
+      box-shadow: 0 10px 28px rgba(212, 175, 55, 0.28);
+    }
+    .brand h1 { font-size: 19px; font-weight: 900; letter-spacing: 0.3px; }
+    .brand span { font-size: 12px; color: var(--muted); display: block; margin-top: -3px; }
+    .cart-btn {
+      background: linear-gradient(135deg, var(--gold), #b88c1e);
+      color: #140f08; border: none; border-radius: 999px;
+      padding: 10px 18px; font-weight: 800; font-size: 14px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px;
+      box-shadow: 0 10px 24px rgba(212, 175, 55, 0.25);
+    }
+    .hero {
+      max-width: 1220px; margin: 28px auto 18px; padding: 0 24px;
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 24px; align-items: center;
+    }
+    .hero-copy h2 { font-size: clamp(28px, 4.4vw, 48px); line-height: 1.18; font-weight: 900; }
+    .hero-copy h2 em { font-style: normal; color: var(--gold); }
+    .hero-copy p { color: var(--muted); margin-top: 12px; font-size: 15px; line-height: 1.8; max-width: 560px; }
+    .stage-wrap { perspective: 1200px; }
+    .plate-3d {
+      position: relative; border-radius: 28px; padding: 20px;
+      background: linear-gradient(160deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+      border: 1px solid var(--border);
+      transform-style: preserve-3d; transition: transform 0.18s ease-out;
+      box-shadow: 0 30px 70px rgba(0,0,0,0.65);
+    }
+    .plate-3d img {
+      width: 100%; height: 270px; object-fit: cover; border-radius: 20px;
+      transform: translateZ(28px); box-shadow: 0 22px 40px rgba(0,0,0,0.6);
+    }
+    .plate-meta {
+      margin-top: 14px; display: flex; justify-content: space-between; align-items: center;
+      transform: translateZ(36px);
+    }
+    .plate-meta strong { font-size: 17px; }
+    .plate-meta span { color: var(--gold); font-weight: 800; font-size: 16px; }
+    .filters {
+      max-width: 1220px; margin: 18px auto; padding: 0 24px;
+      display: flex; flex-wrap: wrap; gap: 10px;
+    }
+    .filter-pill {
+      background: var(--panel); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 16px; border-radius: 999px; cursor: pointer; font-weight: 700; font-size: 13px;
+    }
+    .filter-pill.active { background: var(--gold); color: #140f08; border-color: var(--gold); }
+    .grid {
+      max-width: 1220px; margin: 0 auto 60px; padding: 0 24px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 20px;
+    }
+    .card-3d-wrap { perspective: 950px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 22px;
+      overflow: hidden; transform-style: preserve-3d; transition: transform 0.16s ease-out, box-shadow 0.2s ease;
+      display: flex; flex-direction: column;
+    }
+    .card:hover { box-shadow: 0 22px 46px rgba(0,0,0,0.55); }
+    .card img { width: 100%; height: 175px; object-fit: cover; }
+    .card-body { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; transform: translateZ(18px); }
+    .card-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+    .card-top h3 { font-size: 16px; font-weight: 800; }
+    .price { color: var(--gold); font-weight: 900; font-size: 15px; white-space: nowrap; }
+    .card-body p { color: var(--muted); font-size: 12.5px; line-height: 1.65; flex: 1; }
+    .card-actions { display: flex; gap: 8px; margin-top: 6px; }
+    .btn {
+      flex: 1; border: none; border-radius: 12px; padding: 9px 12px;
+      font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .btn-add { background: var(--gold); color: #140f08; }
+    .btn-preview { background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid var(--border); }
+    .drawer {
+      position: fixed; top: 0; left: -390px; width: 370px; max-width: 94vw; height: 100vh;
+      background: #120f0c; border-right: 1px solid var(--border); z-index: 50;
+      padding: 22px; display: flex; flex-direction: column; gap: 14px; transition: left 0.25s ease;
+    }
+    .drawer.open { left: 0; }
+    .cart-items { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .cart-row {
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .checkout-btn {
+      width: 100%; padding: 12px; border-radius: 14px; border: none;
+      background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; font-weight: 900; cursor: pointer;
+    }
+    @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-mark">GJ</div>
+      <div>
+        <h1>قصر الجمر</h1>
+        <span>مطبخ فاخر • تجربة منيو 3D</span>
+      </div>
+    </div>
+    <button class="cart-btn" id="open-cart">السلة (<span id="cart-count">0</span>)</button>
+  </header>
+
+  <section class="hero">
+    <div class="hero-copy">
+      <h2>طعم الجمر الأصيل<br />في <em>منيو ثلاثي الأبعاد</em></h2>
+      <p>حرّك الماوس أو إصبعك فوق الأطباق لاستعراض العمق واللمعة، اختَر أصنافك، واحسب طلبك فوراً قبل الإرسال.</p>
+    </div>
+    <div class="stage-wrap">
+      <div class="plate-3d" id="hero-3d">
+        <img id="hero-img" src="https://cdn.shopify.com/s/files/1/0012/4328/3505/files/Tomahawk-image001.jpg" alt="توماهوك واغيو" />
+        <div class="plate-meta">
+          <strong id="hero-title">توماهوك واغيو مدخن</strong>
+          <span id="hero-price">1,450 EGP</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="filters" id="filters"></div>
+  <main class="grid" id="menu-grid"></main>
+
+  <aside class="drawer" id="cart-drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3>سلة الطلبات</h3>
+      <button class="filter-pill" id="close-cart">إغلاق</button>
+    </div>
+    <div class="cart-items" id="cart-items"></div>
+    <div style="display:flex;justify-content:space-between;font-weight:900;font-size:16px;">
+      <span>الإجمالي</span>
+      <span id="cart-total" style="color:var(--gold);">0 EGP</span>
+    </div>
+    <button class="checkout-btn" id="send-order">إرسال الطلب عبر واتساب</button>
+  </aside>
+
+  <script>
+    const ITEMS = [
+      { id: 1, name: "توماهوك واغيو مدخن", cat: "مشاوي", price: 1450, desc: "شريحة عظمية معتقة على نار البلوط مع زبدة الثوم المحمص.", img: "https://cdn.shopify.com/s/files/1/0012/4328/3505/files/Tomahawk-image001.jpg" },
+      { id: 2, name: "ريب آي قصر الجمر", cat: "مشاوي", price: 980, desc: "تسوية متوسطة مثالية مع صوص الفلفل الأسود والبطاطس الويجز.", img: "https://www.foodrepublic.com/img/gallery/ever-ask-yourself-why-steakhouses-are-so-dark/intro-1715799705.jpg" },
+      { id: 3, name: "سموكد بريسكيت برجر", cat: "برجر", price: 420, desc: "لحم مدخن 12 ساعة مع شيدر معتق وصوص الجمر الخاص.", img: "https://static.vecteezy.com/system/resources/thumbnails/047/340/750/small/gourmet-beef-burger-with-artisan-bun-photo.jpg" },
+      { id: 4, name: "تيراميسو الفستق الفاخر", cat: "حلويات", price: 240, desc: "طبقات ماسكربوني وكريمة فستق حلبي محمص مع رشة كاكاو.", img: "https://images.getrecipekit.com/20220610051917-IMG_4856.jpg?width=650&quality=90&" }
+    ];
+
+    const CATS = ["الكل", "مشاوي", "برجر", "حلويات"];
+    let activeCat = "الكل";
+    const cart = new Map();
+
+    const filtersEl = document.getElementById("filters");
+    const gridEl = document.getElementById("menu-grid");
+    const drawer = document.getElementById("cart-drawer");
+
+    function formatEGP(n) { return `${n.toLocaleString("en-US")} EGP`; }
+
+    function renderFilters() {
+      filtersEl.innerHTML = "";
+      CATS.forEach(cat => {
+        const b = document.createElement("button");
+        b.className = "filter-pill" + (cat === activeCat ? " active" : "");
+        b.textContent = cat;
+        b.onclick = () => { activeCat = cat; renderFilters(); renderMenu(); };
+        filtersEl.appendChild(b);
+      });
+    }
+
+    function bindTilt(el, depth = 11) {
+      el.addEventListener("mousemove", e => {
+        const r = el.getBoundingClientRect();
+        const rx = ((e.clientY - r.top) / r.height - 0.5) * -depth;
+        const ry = ((e.clientX - r.left) / r.width - 0.5) * depth;
+        el.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      });
+      el.addEventListener("mouseleave", () => { el.style.transform = "none"; });
+    }
+
+    function renderMenu() {
+      gridEl.innerHTML = "";
+      ITEMS.filter(i => activeCat === "الكل" || i.cat === activeCat).forEach(item => {
+        const wrap = document.createElement("div");
+        wrap.className = "card-3d-wrap";
+        wrap.innerHTML = `
+          <article class="card">
+            <img src="${item.img}" alt="${item.name}" />
+            <div class="card-body">
+              <div class="card-top"><h3>${item.name}</h3><span class="price">${formatEGP(item.price)}</span></div>
+              <p>${item.desc}</p>
+              <div class="card-actions">
+                <button class="btn btn-preview">معاينة 3D</button>
+                <button class="btn btn-add">أضف للسلة</button>
+              </div>
+            </div>
+          </article>`;
+        const card = wrap.querySelector(".card");
+        bindTilt(card, 10);
+        card.querySelector(".btn-preview").onclick = () => {
+          document.getElementById("hero-img").src = item.img;
+          document.getElementById("hero-title").textContent = item.name;
+          document.getElementById("hero-price").textContent = formatEGP(item.price);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+        card.querySelector(".btn-add").onclick = () => {
+          cart.set(item.id, (cart.get(item.id) || 0) + 1);
+          renderCart();
+        };
+        gridEl.appendChild(wrap);
+      });
+    }
+
+    function renderCart() {
+      const itemsEl = document.getElementById("cart-items");
+      itemsEl.innerHTML = "";
+      let total = 0, count = 0;
+      cart.forEach((qty, id) => {
+        const item = ITEMS.find(x => x.id === id);
+        if (!item) return;
+        total += item.price * qty;
+        count += qty;
+        const row = document.createElement("div");
+        row.className = "cart-row";
+        row.innerHTML = `<div><strong>${item.name}</strong><div style="font-size:12px;color:var(--muted)">${qty} × ${formatEGP(item.price)}</div></div><button class="filter-pill" style="padding:4px 10px;">-</button>`;
+        row.querySelector("button").onclick = () => {
+          if (qty > 1) cart.set(id, qty - 1); else cart.delete(id);
+          renderCart();
+        };
+        itemsEl.appendChild(row);
+      });
+      document.getElementById("cart-count").textContent = count;
+      document.getElementById("cart-total").textContent = formatEGP(total);
+    }
+
+    document.getElementById("open-cart").onclick = () => drawer.classList.add("open");
+    document.getElementById("close-cart").onclick = () => drawer.classList.remove("open");
+    document.getElementById("send-order").onclick = () => {
+      if (!cart.size) return;
+      const lines = [...cart.entries()].map(([id, qty]) => {
+        const it = ITEMS.find(x => x.id === id);
+        return `• ${it.name} (${qty})`;
+      });
+      const text = encodeURIComponent(`طلب جديد من قصر الجمر:\n${lines.join("\n")}`);
+      window.open(`https://wa.me/?text=${text}`, "_blank", "noopener");
+    };
+
+    bindTilt(document.getElementById("hero-3d"), 14);
+    renderFilters();
+    renderMenu();
+    renderCart();
+  </script>
+</body>
+</html>
