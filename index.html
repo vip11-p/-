@@ -4,29 +4,40 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>خلفيات وقرآن - المنشاوي</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --accent: #10b981;
+            --accent-glow: rgba(16, 185, 129, 0.45);
+            --glass: rgba(12, 16, 20, 0.68);
+            --glass-strong: rgba(10, 14, 18, 0.88);
+            --border: rgba(255, 255, 255, 0.14);
+            --text: #f8fafc;
+            --muted: #94a3b8;
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: system-ui, -apple-system, sans-serif;
+            font-family: 'Cairo', system-ui, -apple-system, sans-serif;
             user-select: none;
         }
 
-        body, html {
+        html, body {
             width: 100%;
             height: 100%;
             overflow: hidden;
-            background-color: #000;
-            color: #fff;
+            background: #000;
+            color: var(--text);
         }
 
+        /* الفيديو الخلفي - ممنوع التفاعل معه تماماً */
         #bg-video-container {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
+            inset: 0;
             z-index: 1;
             pointer-events: none;
             overflow: hidden;
@@ -36,234 +47,596 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
+            transform: scale(1.01);
         }
 
+        /* تدرج سينمائي ناعم لإبراز الواجهة */
         .overlay-shield {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
+            inset: 0;
             z-index: 2;
-            background: rgba(0, 0, 0, 0.28);
+            background:
+                radial-gradient(circle at center, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.55) 100%),
+                linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.05) 35%, rgba(0, 0, 0, 0.35) 100%);
         }
 
+        /* الشريط العلوي */
         .top-bar {
             position: fixed;
-            top: 15px;
-            left: 15px;
-            right: 15px;
+            top: 18px;
+            left: 20px;
+            right: 20px;
             z-index: 30;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 10px;
             pointer-events: none;
         }
 
-        .top-btn {
+        .top-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
             pointer-events: auto;
-            background: rgba(15, 15, 15, 0.82);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            color: #fff;
-            padding: 8px 14px;
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: bold;
-            cursor: pointer;
         }
 
+        .glass-pill {
+            background: var(--glass);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 9px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .glass-pill:hover {
+            background: rgba(25, 32, 38, 0.85);
+            border-color: rgba(255, 255, 255, 0.28);
+            transform: translateY(-1px);
+        }
+
+        .glass-pill:active {
+            transform: scale(0.97);
+        }
+
+        /* الساعة / التوقيت الخفيف في المنتصف */
+        .ambient-clock {
+            pointer-events: none;
+            text-align: center;
+            text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65);
+        }
+
+        .ambient-clock .time {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .ambient-clock .date {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.78);
+            margin-top: -3px;
+        }
+
+        /* خلفية التعتيم عند فتح القوائم الجانبية */
+        .drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 34;
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(3px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .drawer-backdrop.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* القوائم الجانبية (خلفيات + سور) */
         .sidebar {
             position: fixed;
-            top: 0;
-            right: -320px;
-            width: 300px;
-            max-width: 85vw;
-            height: 100vh;
+            top: 14px;
+            bottom: 14px;
+            width: 320px;
+            max-width: calc(100vw - 28px);
             z-index: 35;
-            background: rgba(14, 14, 14, 0.94);
-            border-left: 1px solid rgba(255, 255, 255, 0.14);
-            padding: 20px 14px;
-            transition: right 0.25s ease;
+            background: var(--glass-strong);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 18px 14px;
             display: flex;
             flex-direction: column;
             gap: 12px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .sidebar-right {
+            right: 14px;
+            transform: translateX(115%);
+        }
+
+        .sidebar-left {
+            left: 14px;
+            transform: translateX(-115%);
         }
 
         .sidebar.open {
-            right: 0;
+            transform: translateX(0);
         }
 
         .sidebar-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-            padding-bottom: 10px;
+            padding: 0 4px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-header h3 {
+            font-size: 16px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .close-btn {
-            background: #2b2b2b;
-            color: #fff;
-            border: none;
-            width: 30px;
-            height: 30px;
-            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
             cursor: pointer;
-            font-size: 15px;
+            font-size: 14px;
+            transition: background 0.2s;
         }
 
-        .bg-list {
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .search-box {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            padding: 9px 12px;
+            color: #fff;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-box::placeholder {
+            color: var(--muted);
+        }
+
+        .search-box:focus {
+            border-color: var(--accent);
+        }
+
+        .list-scroll {
             overflow-y: auto;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 7px;
             flex: 1;
+            padding-left: 2px;
         }
 
-        .bg-item {
+        .list-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .list-scroll::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 999px;
+        }
+
+        .list-item {
             width: 100%;
             text-align: right;
-            background: #1d1d1d;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: #eee;
-            padding: 10px 12px;
-            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            color: #e2e8f0;
+            padding: 11px 13px;
+            border-radius: 13px;
             cursor: pointer;
-            font-size: 13px;
+            font-size: 13.5px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            transition: all 0.2s ease;
         }
 
-        .bg-item.active {
-            background: #2e7d32;
-            border-color: #66bb6a;
+        .list-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(-2px);
+        }
+
+        .list-item.active {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(5, 150, 105, 0.18));
+            border-color: rgba(16, 185, 129, 0.65);
             color: #fff;
-            font-weight: bold;
+            box-shadow: 0 4px 18px rgba(16, 185, 129, 0.18);
         }
 
-        .quran-dock {
+        .item-badge {
+            font-size: 10px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #cbd5e1;
+        }
+
+        .list-item.active .item-badge {
+            background: var(--accent);
+            color: #052e16;
+            font-weight: 800;
+        }
+
+        /* مشغل الصوت الفاجر */
+        .player-dock {
             position: fixed;
-            bottom: 20px;
+            bottom: 22px;
             left: 50%;
             transform: translateX(-50%);
-            z-index: 20;
-            width: min(560px, calc(100vw - 30px));
-            background: rgba(15, 15, 15, 0.88);
+            z-index: 25;
+            width: min(640px, calc(100vw - 28px));
+            background: var(--glass);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
             border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 24px;
+            padding: 16px 20px 14px;
+            box-shadow:
+                0 20px 55px rgba(0, 0, 0, 0.62),
+                inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .player-dock.hidden-dock {
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, 30px);
+        }
+
+        .player-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 12px;
+        }
+
+        .track-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        /* مؤشر موجات صوتية أنيق */
+        .eq-box {
+            width: 46px;
+            height: 46px;
             border-radius: 14px;
-            padding: 14px 16px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(6, 78, 59, 0.45));
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 4px;
+            padding-bottom: 13px;
+            flex-shrink: 0;
         }
 
-        .quran-dock h3 {
-            font-size: 14px;
-            margin-bottom: 8px;
-            color: #e8f5e9;
+        .eq-bar {
+            width: 4px;
+            height: 6px;
+            border-radius: 999px;
+            background: var(--accent);
+            transition: height 0.2s ease;
         }
 
-        select {
-            width: 100%;
-            padding: 9px 11px;
-            border-radius: 9px;
-            border: 1px solid rgba(255, 255, 255, 0.24);
-            background: #1f1f1f;
+        .eq-box.playing .eq-bar:nth-child(1) { animation: eq 0.75s infinite ease-in-out; }
+        .eq-box.playing .eq-bar:nth-child(2) { animation: eq 0.55s infinite ease-in-out 0.15s; }
+        .eq-box.playing .eq-bar:nth-child(3) { animation: eq 0.9s infinite ease-in-out 0.3s; }
+        .eq-box.playing .eq-bar:nth-child(4) { animation: eq 0.65s infinite ease-in-out 0.1s; }
+
+        @keyframes eq {
+            0%, 100% { height: 6px; }
+            50% { height: 20px; }
+        }
+
+        .track-text {
+            min-width: 0;
+        }
+
+        .track-title {
+            font-size: 16px;
+            font-weight: 800;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
             color: #fff;
-            font-size: 14px;
+        }
+
+        .track-sub {
+            font-size: 12px;
+            color: var(--muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* شريط التقدم */
+        .progress-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .time-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #cbd5e1;
+            min-width: 42px;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .range-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 5px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.18);
             outline: none;
             cursor: pointer;
+            direction: ltr;
         }
 
-        .audio-controls {
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: #fff;
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 10px var(--accent-glow);
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+
+        .range-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* صف أزرار التحكم */
+        .controls-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .main-btns {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.07);
+            color: #f1f5f9;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .icon-btn:hover {
+            background: rgba(255, 255, 255, 0.16);
+            transform: scale(1.05);
+        }
+
+        .icon-btn.active {
+            color: var(--accent);
+            border-color: rgba(16, 185, 129, 0.5);
+            background: rgba(16, 185, 129, 0.14);
+        }
+
+        .play-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 8px 24px var(--accent-glow);
+            transition: transform 0.18s ease, box-shadow 0.2s ease;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.06);
+            box-shadow: 0 10px 28px rgba(16, 185, 129, 0.6);
+        }
+
+        .play-btn:active {
+            transform: scale(0.95);
+        }
+
+        .volume-box {
             display: flex;
             align-items: center;
             gap: 8px;
-            margin-top: 10px;
-            flex-wrap: wrap;
+            width: 145px;
         }
 
-        button.ctrl-btn {
-            background: #2e7d32;
-            color: #fff;
-            border: none;
-            padding: 8px 13px;
-            border-radius: 9px;
-            cursor: pointer;
-            font-size: 13px;
-            font-weight: bold;
-        }
-
-        button.nav-btn, a.test-link {
-            background: #2c2c2c;
-            color: #fff;
-            border: none;
-            padding: 8px 11px;
-            border-radius: 9px;
-            cursor: pointer;
-            font-size: 12px;
-            text-decoration: none;
-        }
-
-        .volume-wrap {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex: 1;
-            min-width: 110px;
-            font-size: 12px;
-        }
-
-        input[type="range"] {
-            width: 100%;
-            cursor: pointer;
-        }
-
-        .status-text {
+        .status-line {
             font-size: 11px;
-            color: #cfcfcf;
-            margin-top: 7px;
-            word-break: break-word;
+            color: var(--muted);
+            margin-top: 8px;
+            text-align: center;
+            min-height: 15px;
         }
 
-        .hidden {
-            display: none !important;
+        @media (max-width: 600px) {
+            .ambient-clock {
+                display: none;
+            }
+            .volume-box {
+                width: 95px;
+            }
+            .player-dock {
+                padding: 14px 14px 12px;
+                border-radius: 20px;
+            }
         }
     </style>
 </head>
 <body>
 
+    <!-- فيديو الخلفية (ممنوع التحكم فيه تماماً) -->
     <div id="bg-video-container">
         <video id="bg-video" autoplay loop muted playsinline disablePictureInPicture controlsList="nodownload nofullscreen noremoteplayback"></video>
     </div>
 
     <div class="overlay-shield"></div>
+    <div class="drawer-backdrop" id="drawer-backdrop"></div>
 
+    <!-- الشريط العلوي -->
     <div class="top-bar">
-        <button class="top-btn" id="open-sidebar-btn">☰ قائمة الخلفيات</button>
-        <button class="top-btn" id="toggle-ui-btn">إخفاء المشغل</button>
+        <div class="top-group">
+            <button class="glass-pill" id="open-bg-btn">
+                <span>🎬</span>
+                <span>الخلفيات</span>
+            </button>
+            <button class="glass-pill" id="open-quran-btn">
+                <span>📖</span>
+                <span>السور</span>
+            </button>
+        </div>
+
+        <div class="ambient-clock">
+            <div class="time" id="clock-time">--:--</div>
+            <div class="date" id="clock-date"></div>
+        </div>
+
+        <div class="top-group">
+            <button class="glass-pill" id="toggle-ui-btn">إخفاء المشغل</button>
+        </div>
     </div>
 
-    <aside class="sidebar" id="sidebar">
+    <!-- القائمة الجانبية للخلفيات -->
+    <aside class="sidebar sidebar-right" id="bg-sidebar">
         <div class="sidebar-header">
-            <h3>الخلفيات</h3>
-            <button class="close-btn" id="close-sidebar-btn">✕</button>
+            <h3>🎬 قائمة الخلفيات</h3>
+            <button class="close-btn" data-close="bg-sidebar">✕</button>
         </div>
-        <div class="status-text" id="bg-status">جاري تحميل الخلفيات...</div>
-        <div class="bg-list" id="bg-list"></div>
+        <div class="status-line" id="bg-status" style="margin-top:0;text-align:right;">جاري تحميل الخلفيات...</div>
+        <div class="list-scroll" id="bg-list"></div>
     </aside>
 
-    <div class="quran-dock" id="quran-dock">
-        <h3>قائمة القرآن - المنشاوي</h3>
-        <select id="quran-select">
-            <option value="">جاري تحميل السور...</option>
-        </select>
-        <div class="audio-controls">
-            <button class="nav-btn" id="prev-btn">السابق</button>
-            <button class="ctrl-btn" id="play-pause-btn">تشغيل</button>
-            <button class="nav-btn" id="next-btn">التالي</button>
-            <a class="test-link" id="open-mp3-link" href="#" target="_blank" rel="noopener">فتح الرابط</a>
-            <div class="volume-wrap">
-                <span>الصوت</span>
-                <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.9">
+    <!-- القائمة الجانبية للسور -->
+    <aside class="sidebar sidebar-left" id="quran-sidebar">
+        <div class="sidebar-header">
+            <h3>📖 سور القرآن - المنشاوي</h3>
+            <button class="close-btn" data-close="quran-sidebar">✕</button>
+        </div>
+        <input type="text" class="search-box" id="quran-search" placeholder="ابحث عن سورة...">
+        <div class="list-scroll" id="quran-list"></div>
+    </aside>
+
+    <!-- مشغل القرآن العائم -->
+    <div class="player-dock" id="player-dock">
+        <div class="player-top">
+            <div class="track-meta">
+                <div class="eq-box" id="eq-box">
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                </div>
+                <div class="track-text">
+                    <div class="track-title" id="track-title">جاري تحميل السور...</div>
+                    <div class="track-sub">القارئ الشيخ محمد صديق المنشاوي</div>
+                </div>
+            </div>
+
+            <button class="icon-btn" id="open-quran-inline" title="قائمة السور">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+            </button>
+        </div>
+
+        <div class="progress-area">
+            <span class="time-label" id="current-time">00:00</span>
+            <input type="range" class="range-slider" id="seek-slider" min="0" max="100" value="0" step="0.1">
+            <span class="time-label" id="total-time">00:00</span>
+        </div>
+
+        <div class="controls-row">
+            <div class="volume-box">
+                <button class="icon-btn" id="mute-btn" title="كتم/تشغيل الصوت" style="width:34px;height:34px;">
+                    <svg id="vol-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                </button>
+                <input type="range" class="range-slider" id="volume-slider" min="0" max="1" step="0.02" value="0.9">
+            </div>
+
+            <div class="main-btns">
+                <button class="icon-btn" id="next-btn" title="السورة التالية">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M16 18h2V6h-2v12zM6 18l8.5-6L6 6v12z"/></svg>
+                </button>
+
+                <button class="play-btn" id="play-pause-btn" title="تشغيل / إيقاف">
+                    <svg id="play-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                </button>
+
+                <button class="icon-btn" id="prev-btn" title="السورة السابقة">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                </button>
+            </div>
+
+            <div class="main-btns">
+                <button class="icon-btn" id="loop-btn" title="تكرار السورة">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                </button>
             </div>
         </div>
-        <div class="status-text" id="quran-status"></div>
+
+        <div class="status-line" id="quran-status"></div>
     </div>
 
     <audio id="quran-audio" preload="metadata" playsinline></audio>
@@ -272,13 +645,10 @@
         function detectRepoFromPages() {
             const host = window.location.hostname;
             const pathParts = window.location.pathname.split('/').filter(Boolean);
-
             if (host.endsWith('.github.io')) {
                 const owner = host.replace('.github.io', '');
                 const repo = pathParts[0] || '';
-                if (owner && repo) {
-                    return { owner, repo };
-                }
+                if (owner && repo) return { owner, repo };
             }
             return { owner: "USERNAME", repo: "REPO" };
         }
@@ -290,35 +660,90 @@
         const bgVideo = document.getElementById('bg-video');
         const bgListEl = document.getElementById('bg-list');
         const bgStatus = document.getElementById('bg-status');
-        const sidebar = document.getElementById('sidebar');
-        const openSidebarBtn = document.getElementById('open-sidebar-btn');
-        const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+        const quranListEl = document.getElementById('quran-list');
+        const quranSearch = document.getElementById('quran-search');
+
+        const bgSidebar = document.getElementById('bg-sidebar');
+        const quranSidebar = document.getElementById('quran-sidebar');
+        const backdrop = document.getElementById('drawer-backdrop');
+        const playerDock = document.getElementById('player-dock');
         const toggleUiBtn = document.getElementById('toggle-ui-btn');
-        const quranDock = document.getElementById('quran-dock');
 
         const quranAudio = document.getElementById('quran-audio');
-        const quranSelect = document.getElementById('quran-select');
+        const trackTitle = document.getElementById('track-title');
         const quranStatus = document.getElementById('quran-status');
-        const openMp3Link = document.getElementById('open-mp3-link');
+        const eqBox = document.getElementById('eq-box');
         const playPauseBtn = document.getElementById('play-pause-btn');
+        const playIcon = document.getElementById('play-icon');
         const prevBtn = document.getElementById('prev-btn');
         const nextBtn = document.getElementById('next-btn');
+        const loopBtn = document.getElementById('loop-btn');
+        const muteBtn = document.getElementById('mute-btn');
         const volumeSlider = document.getElementById('volume-slider');
+        const seekSlider = document.getElementById('seek-slider');
+        const currentTimeEl = document.getElementById('current-time');
+        const totalTimeEl = document.getElementById('total-time');
 
         let backgroundsData = [];
         let quranData = [];
+        let currentIndex = 0;
+        let isLooping = false;
+        let isSeeking = false;
+        let lastVolume = 0.9;
 
-        function cleanFileName(fileName) {
-            return decodeURIComponent(fileName).replace(/\.[^/.]+$/, '').trim();
+        const cleanFileName = name => decodeURIComponent(name).replace(/\.[^/.]+$/, '').trim();
+
+        const formatTime = sec => {
+            if (!isFinite(sec) || sec < 0) return '00:00';
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        };
+
+        function updateRangeFill(slider) {
+            const min = Number(slider.min) || 0;
+            const max = Number(slider.max) || 100;
+            const val = Number(slider.value) || 0;
+            const pct = ((val - min) / (max - min)) * 100;
+            slider.style.background = `linear-gradient(to right, #10b981 ${pct}%, rgba(255,255,255,0.18) ${pct}%)`;
         }
 
-        openSidebarBtn.addEventListener('click', () => sidebar.classList.add('open'));
-        closeSidebarBtn.addEventListener('click', () => sidebar.classList.remove('open'));
+        // الساعة الرقمية الهادئة
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock-time').textContent =
+                now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('clock-date').textContent =
+                now.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+        }
+        updateClock();
+        setInterval(updateClock, 30000);
+
+        // إدارة القوائم الجانبية
+        function closeAllDrawers() {
+            bgSidebar.classList.remove('open');
+            quranSidebar.classList.remove('open');
+            backdrop.classList.remove('show');
+        }
+
+        function openDrawer(el) {
+            closeAllDrawers();
+            el.classList.add('open');
+            backdrop.classList.add('show');
+        }
+
+        document.getElementById('open-bg-btn').addEventListener('click', () => openDrawer(bgSidebar));
+        document.getElementById('open-quran-btn').addEventListener('click', () => openDrawer(quranSidebar));
+        document.getElementById('open-quran-inline').addEventListener('click', () => openDrawer(quranSidebar));
+        backdrop.addEventListener('click', closeAllDrawers);
+        document.querySelectorAll('.close-btn').forEach(btn => btn.addEventListener('click', closeAllDrawers));
+
         toggleUiBtn.addEventListener('click', () => {
-            quranDock.classList.toggle('hidden');
-            toggleUiBtn.textContent = quranDock.classList.contains('hidden') ? 'إظهار المشغل' : 'إخفاء المشغل';
+            playerDock.classList.toggle('hidden-dock');
+            toggleUiBtn.textContent = playerDock.classList.contains('hidden-dock') ? 'إظهار المشغل' : 'إخفاء المشغل';
         });
 
+        // حماية الخلفية من أي تحكم أو إيقاف
         bgVideo.addEventListener('pause', () => bgVideo.play().catch(() => {}));
         bgVideo.addEventListener('contextmenu', e => e.preventDefault());
 
@@ -328,12 +753,12 @@
             bgVideo.src = item.url;
             bgVideo.load();
             bgVideo.play().catch(() => {});
-            document.querySelectorAll('.bg-item').forEach((btn, i) => {
+            bgListEl.querySelectorAll('.list-item').forEach((btn, i) => {
                 btn.classList.toggle('active', i === index);
             });
         }
 
-        function renderBackgroundSidebar(items) {
+        function renderBackgrounds(items) {
             backgroundsData = items;
             bgListEl.innerHTML = '';
             if (!items.length) {
@@ -342,11 +767,11 @@
             }
             items.forEach((item, index) => {
                 const btn = document.createElement('button');
-                btn.className = 'bg-item';
-                btn.textContent = item.name;
+                btn.className = 'list-item';
+                btn.innerHTML = `<span>${item.name}</span><span class="item-badge">فيديو</span>`;
                 btn.addEventListener('click', () => {
                     loadBackground(index);
-                    sidebar.classList.remove('open');
+                    closeAllDrawers();
                 });
                 bgListEl.appendChild(btn);
             });
@@ -354,108 +779,162 @@
             loadBackground(0);
         }
 
-        function setQuranTrack(index, autoPlay = false) {
+        function renderQuranList(filter = '') {
+            quranListEl.innerHTML = '';
+            const q = filter.trim().toLowerCase();
+            quranData.forEach((item, index) => {
+                if (q && !item.name.toLowerCase().includes(q)) return;
+                const btn = document.createElement('button');
+                btn.className = 'list-item' + (index === currentIndex ? ' active' : '');
+                btn.innerHTML = `<span>${item.name}</span><span class="item-badge">${index === currentIndex ? 'الحالية' : 'استماع'}</span>`;
+                btn.addEventListener('click', () => {
+                    setTrack(index, true);
+                    closeAllDrawers();
+                });
+                quranListEl.appendChild(btn);
+            });
+        }
+
+        quranSearch.addEventListener('input', e => renderQuranList(e.target.value));
+
+        function setPlayUI(playing) {
+            eqBox.classList.toggle('playing', playing);
+            playIcon.innerHTML = playing
+                ? '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>'
+                : '<path d="M8 5v14l11-7z"/>';
+        }
+
+        function setTrack(index, autoPlay = false) {
             const item = quranData[index];
             if (!item) return;
-
-            quranSelect.value = String(index);
-            openMp3Link.href = item.url;
+            currentIndex = index;
+            trackTitle.textContent = item.name;
+            quranStatus.textContent = 'جاري تجهيز التلاوة...';
+            currentTimeEl.textContent = '00:00';
+            totalTimeEl.textContent = '00:00';
+            seekSlider.value = 0;
+            updateRangeFill(seekSlider);
 
             quranAudio.pause();
-            quranAudio.removeAttribute('src');
-            quranAudio.load();
-
             quranAudio.src = item.url;
-            quranAudio.muted = false;
-            quranAudio.volume = Number(volumeSlider.value) || 0.9;
             quranAudio.load();
-
-            quranStatus.textContent = `جاهز: ${item.name}`;
-            playPauseBtn.textContent = 'تشغيل';
+            renderQuranList(quranSearch.value);
 
             if (autoPlay) {
                 playQuran();
-            }
-        }
-
-        function describeMediaError(audioEl) {
-            const err = audioEl.error;
-            if (!err) return 'خطأ غير معروف';
-            switch (err.code) {
-                case 1: return 'تم إلغاء التحميل (MEDIA_ERR_ABORTED)';
-                case 2: return 'خطأ شبكة أو حجب للرابط (MEDIA_ERR_NETWORK)';
-                case 3: return 'الملف تالف أو غير مدعوم (MEDIA_ERR_DECODE)';
-                case 4: return 'الصيغة غير مدعومة أو الرابط ليس ملف صوت (MEDIA_ERR_SRC_NOT_SUPPORTED)';
-                default: return `كود خطأ ${err.code}`;
+            } else {
+                setPlayUI(false);
+                quranStatus.textContent = 'جاهز للتشغيل';
             }
         }
 
         async function playQuran() {
-            const item = quranData[Number(quranSelect.value)];
+            const item = quranData[currentIndex];
             if (!item) return;
-
             try {
-                quranAudio.muted = false;
-                quranAudio.volume = Number(volumeSlider.value) || 0.9;
-                if (!quranAudio.src || quranAudio.src !== item.url) {
-                    quranAudio.src = item.url;
-                }
+                quranAudio.volume = Number(volumeSlider.value);
+                quranAudio.muted = quranAudio.volume === 0;
                 await quranAudio.play();
-                playPauseBtn.textContent = 'إيقاف';
-                quranStatus.textContent = `يعمل الآن: ${item.name}`;
+                setPlayUI(true);
+                quranStatus.textContent = 'يعمل الآن';
             } catch (err) {
-                playPauseBtn.textContent = 'تشغيل';
-                const mediaErr = quranAudio.error ? ` | ${describeMediaError(quranAudio)}` : '';
-                quranStatus.textContent = `فشل التشغيل (${err.name || 'Error'})${mediaErr} — جرّب "فتح الرابط" للتأكد`;
+                setPlayUI(false);
+                quranStatus.textContent = `تعذر التشغيل (${err.name || 'Error'})`;
             }
         }
 
-        quranSelect.addEventListener('change', () => {
-            const idx = Number(quranSelect.value);
-            const wasPlaying = !quranAudio.paused;
-            setQuranTrack(idx, wasPlaying);
-        });
-
         playPauseBtn.addEventListener('click', () => {
+            if (!quranData.length) return;
             if (quranAudio.paused) {
                 playQuran();
             } else {
                 quranAudio.pause();
-                playPauseBtn.textContent = 'تشغيل';
-                quranStatus.textContent = 'تم الإيقاف المؤقت';
+                setPlayUI(false);
+                quranStatus.textContent = 'متوقف مؤقتاً';
             }
         });
 
         prevBtn.addEventListener('click', () => {
             if (!quranData.length) return;
-            const current = Number(quranSelect.value) || 0;
-            const prevIdx = (current - 1 + quranData.length) % quranData.length;
-            setQuranTrack(prevIdx, !quranAudio.paused);
+            const idx = (currentIndex - 1 + quranData.length) % quranData.length;
+            setTrack(idx, true);
         });
 
         nextBtn.addEventListener('click', () => {
             if (!quranData.length) return;
-            const current = Number(quranSelect.value) || 0;
-            const nextIdx = (current + 1) % quranData.length;
-            setQuranTrack(nextIdx, !quranAudio.paused);
+            const idx = (currentIndex + 1) % quranData.length;
+            setTrack(idx, true);
+        });
+
+        loopBtn.addEventListener('click', () => {
+            isLooping = !isLooping;
+            quranAudio.loop = isLooping;
+            loopBtn.classList.toggle('active', isLooping);
+            quranStatus.textContent = isLooping ? 'تم تفعيل تكرار السورة' : 'تم إيقاف التكرار';
+        });
+
+        quranAudio.addEventListener('loadedmetadata', () => {
+            totalTimeEl.textContent = formatTime(quranAudio.duration);
+        });
+
+        quranAudio.addEventListener('timeupdate', () => {
+            if (isSeeking || !isFinite(quranAudio.duration)) return;
+            const pct = (quranAudio.currentTime / quranAudio.duration) * 100;
+            seekSlider.value = pct;
+            currentTimeEl.textContent = formatTime(quranAudio.currentTime);
+            updateRangeFill(seekSlider);
+        });
+
+        seekSlider.addEventListener('input', () => {
+            isSeeking = true;
+            updateRangeFill(seekSlider);
+            if (isFinite(quranAudio.duration)) {
+                currentTimeEl.textContent = formatTime((seekSlider.value / 100) * quranAudio.duration);
+            }
+        });
+
+        seekSlider.addEventListener('change', () => {
+            if (isFinite(quranAudio.duration)) {
+                quranAudio.currentTime = (seekSlider.value / 100) * quranAudio.duration;
+            }
+            isSeeking = false;
         });
 
         quranAudio.addEventListener('ended', () => {
-            if (!quranData.length) return;
-            const current = Number(quranSelect.value) || 0;
-            const nextIdx = (current + 1) % quranData.length;
-            setQuranTrack(nextIdx, true);
+            if (isLooping || !quranData.length) return;
+            setTrack((currentIndex + 1) % quranData.length, true);
         });
 
         quranAudio.addEventListener('error', () => {
-            playPauseBtn.textContent = 'تشغيل';
-            quranStatus.textContent = describeMediaError(quranAudio);
+            setPlayUI(false);
+            quranStatus.textContent = 'خطأ في تحميل ملف الصوت';
         });
 
         volumeSlider.addEventListener('input', e => {
-            quranAudio.volume = Number(e.target.value);
-            quranAudio.muted = quranAudio.volume === 0;
+            const v = Number(e.target.value);
+            quranAudio.volume = v;
+            quranAudio.muted = v === 0;
+            if (v > 0) lastVolume = v;
+            updateRangeFill(volumeSlider);
         });
+
+        muteBtn.addEventListener('click', () => {
+            if (quranAudio.muted || quranAudio.volume === 0) {
+                const restore = lastVolume > 0 ? lastVolume : 0.8;
+                volumeSlider.value = restore;
+                quranAudio.volume = restore;
+                quranAudio.muted = false;
+            } else {
+                lastVolume = quranAudio.volume;
+                volumeSlider.value = 0;
+                quranAudio.volume = 0;
+                quranAudio.muted = true;
+            }
+            updateRangeFill(volumeSlider);
+        });
+
+        updateRangeFill(volumeSlider);
+        updateRangeFill(seekSlider);
 
         async function fetchReleaseAssets(tag, extensions) {
             const apiUrl = `https://api.github.com/repos/${repoInfo.owner}/${repoInfo.repo}/releases/tags/${encodeURIComponent(tag)}`;
@@ -475,7 +954,7 @@
         async function init() {
             try {
                 const bgItems = await fetchReleaseAssets(BG_RELEASE_TAG, ['.mp4', '.webm', '.mov']);
-                renderBackgroundSidebar(bgItems);
+                renderBackgrounds(bgItems);
             } catch {
                 bgStatus.textContent = 'تعذر جلب الخلفيات';
             }
@@ -483,25 +962,15 @@
             try {
                 const quranItems = await fetchReleaseAssets(QURAN_RELEASE_TAG, ['.mp3', '.m4a', '.ogg', '.wav']);
                 quranData = quranItems;
-                quranSelect.innerHTML = '';
-
                 if (!quranItems.length) {
-                    quranSelect.innerHTML = '<option value="">لا توجد سور</option>';
-                    quranStatus.textContent = 'لا توجد ملفات صوت في Release المنشاوي';
+                    trackTitle.textContent = 'لا توجد سور';
+                    quranStatus.textContent = 'Release المنشاوي فارغ';
                     return;
                 }
-
-                quranItems.forEach((item, index) => {
-                    const opt = document.createElement('option');
-                    opt.value = String(index);
-                    opt.textContent = item.name;
-                    quranSelect.appendChild(opt);
-                });
-
-                setQuranTrack(0, false);
+                setTrack(0, false);
             } catch {
-                quranSelect.innerHTML = '<option value="">تعذر تحميل السور</option>';
-                quranStatus.textContent = 'تعذر جلب السور من GitHub API';
+                trackTitle.textContent = 'تعذر تحميل السور';
+                quranStatus.textContent = 'تعذر الاتصال بـ GitHub API';
             }
         }
 
