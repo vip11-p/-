@@ -21,7 +21,6 @@
             color: #fff;
         }
 
-        /* حاوية الفيديو الخلفي - ممنوع التفاعل معها تماماً */
         #bg-video-container {
             position: fixed;
             top: 0;
@@ -49,7 +48,6 @@
             background: rgba(0, 0, 0, 0.28);
         }
 
-        /* أزرار أعلى الشاشة */
         .top-bar {
             position: fixed;
             top: 15px;
@@ -74,11 +72,6 @@
             cursor: pointer;
         }
 
-        .top-btn:hover {
-            background: rgba(35, 35, 35, 0.95);
-        }
-
-        /* القائمة الجانبية للخلفيات */
         .sidebar {
             position: fixed;
             top: 0;
@@ -106,10 +99,6 @@
             align-items: center;
             border-bottom: 1px solid rgba(255, 255, 255, 0.12);
             padding-bottom: 10px;
-        }
-
-        .sidebar-header h3 {
-            font-size: 15px;
         }
 
         .close-btn {
@@ -143,10 +132,6 @@
             font-size: 13px;
         }
 
-        .bg-item:hover {
-            background: #282828;
-        }
-
         .bg-item.active {
             background: #2e7d32;
             border-color: #66bb6a;
@@ -154,14 +139,13 @@
             font-weight: bold;
         }
 
-        /* مشغل القرآن السفلي */
         .quran-dock {
             position: fixed;
             bottom: 20px;
             left: 50%;
             transform: translateX(-50%);
             z-index: 20;
-            width: min(520px, calc(100vw - 30px));
+            width: min(560px, calc(100vw - 30px));
             background: rgba(15, 15, 15, 0.88);
             border: 1px solid rgba(255, 255, 255, 0.16);
             border-radius: 14px;
@@ -205,18 +189,15 @@
             font-weight: bold;
         }
 
-        button.ctrl-btn:hover {
-            background: #388e3c;
-        }
-
-        button.nav-btn {
+        button.nav-btn, a.test-link {
             background: #2c2c2c;
             color: #fff;
             border: none;
             padding: 8px 11px;
             border-radius: 9px;
             cursor: pointer;
-            font-size: 13px;
+            font-size: 12px;
+            text-decoration: none;
         }
 
         .volume-wrap {
@@ -224,7 +205,7 @@
             align-items: center;
             gap: 6px;
             flex: 1;
-            min-width: 120px;
+            min-width: 110px;
             font-size: 12px;
         }
 
@@ -237,6 +218,7 @@
             font-size: 11px;
             color: #cfcfcf;
             margin-top: 7px;
+            word-break: break-word;
         }
 
         .hidden {
@@ -246,20 +228,17 @@
 </head>
 <body>
 
-    <!-- فيديو الخلفية (ممنوع التحكم فيه تماماً) -->
     <div id="bg-video-container">
         <video id="bg-video" autoplay loop muted playsinline disablePictureInPicture controlsList="nodownload nofullscreen noremoteplayback"></video>
     </div>
 
     <div class="overlay-shield"></div>
 
-    <!-- أزرار التحكم العلوية -->
     <div class="top-bar">
         <button class="top-btn" id="open-sidebar-btn">☰ قائمة الخلفيات</button>
         <button class="top-btn" id="toggle-ui-btn">إخفاء المشغل</button>
     </div>
 
-    <!-- القائمة الجانبية للخلفيات -->
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-header">
             <h3>الخلفيات</h3>
@@ -269,7 +248,6 @@
         <div class="bg-list" id="bg-list"></div>
     </aside>
 
-    <!-- مشغل القرآن - المنشاوي -->
     <div class="quran-dock" id="quran-dock">
         <h3>قائمة القرآن - المنشاوي</h3>
         <select id="quran-select">
@@ -279,6 +257,7 @@
             <button class="nav-btn" id="prev-btn">السابق</button>
             <button class="ctrl-btn" id="play-pause-btn">تشغيل</button>
             <button class="nav-btn" id="next-btn">التالي</button>
+            <a class="test-link" id="open-mp3-link" href="#" target="_blank" rel="noopener">فتح الرابط</a>
             <div class="volume-wrap">
                 <span>الصوت</span>
                 <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.9">
@@ -287,7 +266,7 @@
         <div class="status-text" id="quran-status"></div>
     </div>
 
-    <audio id="quran-audio" preload="auto" playsinline></audio>
+    <audio id="quran-audio" preload="metadata" playsinline></audio>
 
     <script>
         function detectRepoFromPages() {
@@ -320,6 +299,7 @@
         const quranAudio = document.getElementById('quran-audio');
         const quranSelect = document.getElementById('quran-select');
         const quranStatus = document.getElementById('quran-status');
+        const openMp3Link = document.getElementById('open-mp3-link');
         const playPauseBtn = document.getElementById('play-pause-btn');
         const prevBtn = document.getElementById('prev-btn');
         const nextBtn = document.getElementById('next-btn');
@@ -332,7 +312,6 @@
             return decodeURIComponent(fileName).replace(/\.[^/.]+$/, '').trim();
         }
 
-        // فتح وقفل القائمة الجانبية
         openSidebarBtn.addEventListener('click', () => sidebar.classList.add('open'));
         closeSidebarBtn.addEventListener('click', () => sidebar.classList.remove('open'));
         toggleUiBtn.addEventListener('click', () => {
@@ -340,18 +319,15 @@
             toggleUiBtn.textContent = quranDock.classList.contains('hidden') ? 'إظهار المشغل' : 'إخفاء المشغل';
         });
 
-        // منع إيقاف الخلفية أو التفاعل معها
         bgVideo.addEventListener('pause', () => bgVideo.play().catch(() => {}));
         bgVideo.addEventListener('contextmenu', e => e.preventDefault());
 
         function loadBackground(index) {
             const item = backgroundsData[index];
             if (!item) return;
-
             bgVideo.src = item.url;
             bgVideo.load();
             bgVideo.play().catch(() => {});
-
             document.querySelectorAll('.bg-item').forEach((btn, i) => {
                 btn.classList.toggle('active', i === index);
             });
@@ -360,12 +336,10 @@
         function renderBackgroundSidebar(items) {
             backgroundsData = items;
             bgListEl.innerHTML = '';
-
             if (!items.length) {
                 bgStatus.textContent = 'لا توجد خلفيات في Release خلفيات';
                 return;
             }
-
             items.forEach((item, index) => {
                 const btn = document.createElement('button');
                 btn.className = 'bg-item';
@@ -376,7 +350,6 @@
                 });
                 bgListEl.appendChild(btn);
             });
-
             bgStatus.textContent = `عدد الخلفيات: ${items.length}`;
             loadBackground(0);
         }
@@ -386,33 +359,54 @@
             if (!item) return;
 
             quranSelect.value = String(index);
+            openMp3Link.href = item.url;
+
             quranAudio.pause();
-            quranAudio.muted = false;
-            quranAudio.volume = Number(volumeSlider.value) || 0.9;
-            quranAudio.src = item.url;
+            quranAudio.removeAttribute('src');
             quranAudio.load();
 
-            quranStatus.textContent = `تم اختيار: ${item.name}`;
+            quranAudio.src = item.url;
+            quranAudio.muted = false;
+            quranAudio.volume = Number(volumeSlider.value) || 0.9;
+            quranAudio.load();
+
+            quranStatus.textContent = `جاهز: ${item.name}`;
+            playPauseBtn.textContent = 'تشغيل';
 
             if (autoPlay) {
                 playQuran();
-            } else {
-                playPauseBtn.textContent = 'تشغيل';
+            }
+        }
+
+        function describeMediaError(audioEl) {
+            const err = audioEl.error;
+            if (!err) return 'خطأ غير معروف';
+            switch (err.code) {
+                case 1: return 'تم إلغاء التحميل (MEDIA_ERR_ABORTED)';
+                case 2: return 'خطأ شبكة أو حجب للرابط (MEDIA_ERR_NETWORK)';
+                case 3: return 'الملف تالف أو غير مدعوم (MEDIA_ERR_DECODE)';
+                case 4: return 'الصيغة غير مدعومة أو الرابط ليس ملف صوت (MEDIA_ERR_SRC_NOT_SUPPORTED)';
+                default: return `كود خطأ ${err.code}`;
             }
         }
 
         async function playQuran() {
-            if (!quranAudio.src) return;
+            const item = quranData[Number(quranSelect.value)];
+            if (!item) return;
+
             try {
                 quranAudio.muted = false;
                 quranAudio.volume = Number(volumeSlider.value) || 0.9;
+                if (!quranAudio.src || quranAudio.src !== item.url) {
+                    quranAudio.src = item.url;
+                }
                 await quranAudio.play();
                 playPauseBtn.textContent = 'إيقاف';
-                const current = quranData[Number(quranSelect.value)];
-                quranStatus.textContent = `يعمل الآن: ${current ? current.name : 'القرآن'}`;
+                quranStatus.textContent = `يعمل الآن: ${item.name}`;
             } catch (err) {
                 playPauseBtn.textContent = 'تشغيل';
-                quranStatus.textContent = 'تعذر تشغيل الصوت — اضغط تشغيل مرة أخرى أو تأكد من رابط MP3';
+                const mediaErr = quranAudio.error ? ` | ${describeMediaError(quranAudio)}` : '';
+                quranStatus.textContent = `فشل التشغيل (${err.name || 'Error'})${mediaErr} — جرّب "فتح الرابط" للتأكد`;
             }
         }
 
@@ -455,7 +449,7 @@
 
         quranAudio.addEventListener('error', () => {
             playPauseBtn.textContent = 'تشغيل';
-            quranStatus.textContent = 'خطأ في تحميل ملف MP3 من Release المنشاوي';
+            quranStatus.textContent = describeMediaError(quranAudio);
         });
 
         volumeSlider.addEventListener('input', e => {
@@ -479,15 +473,13 @@
         }
 
         async function init() {
-            // الخلفيات
             try {
                 const bgItems = await fetchReleaseAssets(BG_RELEASE_TAG, ['.mp4', '.webm', '.mov']);
                 renderBackgroundSidebar(bgItems);
             } catch {
-                bgStatus.textContent = 'تعذر جلب الخلفيات (تأكد أن المستودع Public و Tag خلفيات موجود)';
+                bgStatus.textContent = 'تعذر جلب الخلفيات';
             }
 
-            // القرآن - المنشاوي
             try {
                 const quranItems = await fetchReleaseAssets(QURAN_RELEASE_TAG, ['.mp3', '.m4a', '.ogg', '.wav']);
                 quranData = quranItems;
@@ -495,7 +487,7 @@
 
                 if (!quranItems.length) {
                     quranSelect.innerHTML = '<option value="">لا توجد سور</option>';
-                    quranStatus.textContent = 'لم يتم العثور على ملفات صوت في Release المنشاوي';
+                    quranStatus.textContent = 'لا توجد ملفات صوت في Release المنشاوي';
                     return;
                 }
 
@@ -509,7 +501,7 @@
                 setQuranTrack(0, false);
             } catch {
                 quranSelect.innerHTML = '<option value="">تعذر تحميل السور</option>';
-                quranStatus.textContent = 'تعذر جلب السور (تأكد أن المستودع Public و Tag المنشاوي موجود)';
+                quranStatus.textContent = 'تعذر جلب السور من GitHub API';
             }
         }
 
